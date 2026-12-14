@@ -239,7 +239,8 @@
 
   if (!hasSeenModal(activeLang)) {
     window.setTimeout(function () {
-      openModal(activeLang);
+      // Keep direct links readable, including navigation during the delay.
+      if (window.location.pathname === "/") openModal(activeLang);
     }, 450);
   }
 })();
