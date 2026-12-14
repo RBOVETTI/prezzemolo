@@ -1,47 +1,26 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import SEOHead from '../components/SEOHead';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Filters from '../components/Filters';
 import ArticleCard from '../components/ArticleCard';
 import Modal from '../components/Modal';
-import PDFCarousel from '../components/PDFCarousel';
 import LeadGenModal from '../components/LeadGenModal';
 import CookieBanner from '../components/CookieBanner';
 
-export default function HomePage() {
-  const [articles, setArticles] = useState([]);
-  const [filteredArticles, setFilteredArticles] = useState([]);
-  const [topics, setTopics] = useState([]);
+const PDFCarousel = lazy(() => import('../components/PDFCarousel'))
+
+export default function HomePage({ articles }) {
+  const topics = [...new Set(articles.map(article => article.topic))];
   const [selectedTopic, setSelectedTopic] = useState('all');
   const [selectedLanguage, setSelectedLanguage] = useState('all');
   const [carouselModal, setCarouselModal] = useState({ isOpen: false, title: '', file: '' });
   const [leadGenModal, setLeadGenModal] = useState({ isOpen: false, article: null });
 
-  // Load articles
-  useEffect(() => {
-    fetch('/articles.json')
-      .then((res) => res.json())
-      .then((data) => {
-        setArticles(data.articles);
-        setFilteredArticles(data.articles);
-
-        // Extract unique topics
-        const uniqueTopics = [...new Set(data.articles.map((article) => article.topic))];
-        setTopics(uniqueTopics);
-      })
-      .catch((error) => console.error('Error loading articles:', error));
-  }, []);
-
-  // Apply filters
-  useEffect(() => {
-    const filtered = articles.filter((article) => {
-      const topicMatch = selectedTopic === 'all' || article.topic === selectedTopic;
-      const languageMatch = selectedLanguage === 'all' || article.language === selectedLanguage;
-      return topicMatch && languageMatch;
-    });
-    setFilteredArticles(filtered);
-  }, [selectedTopic, selectedLanguage, articles]);
+  const filteredArticles = articles.filter(article =>
+    (selectedTopic === 'all' || article.topic === selectedTopic) &&
+    (selectedLanguage === 'all' || article.language === selectedLanguage)
+  );
 
   // Handle deep linking to protected articles
   useEffect(() => {
@@ -125,7 +104,9 @@ export default function HomePage() {
 
       {/* Carousel Modal */}
       <Modal isOpen={carouselModal.isOpen} onClose={handleCloseCarousel}>
-        <PDFCarousel pdfUrl={carouselModal.file} title={carouselModal.title} />
+        <Suspense fallback={<p>Caricamento…</p>}>
+          <PDFCarousel pdfUrl={carouselModal.file} title={carouselModal.title} />
+        </Suspense>
       </Modal>
 
       {/* Lead Generation Modal */}

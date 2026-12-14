@@ -1,34 +1,19 @@
-import { useState, useEffect } from 'react'
+import { getPrimary, findBySlug } from '../utils/articles'
 import { Link } from 'react-router-dom'
 import SEOHead from '../components/SEOHead'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 
-export default function AboutPage() {
-  const [articles, setArticles] = useState([])
-
-  useEffect(() => {
-    fetch('/articles.json')
-      .then(res => res.json())
-      .then(data => {
-        // Per ogni slug, l'articolo IT vince su EN — evita duplicati bilingui
-        const bySlug = new Map()
-        for (const article of data.articles) {
-          const existing = bySlug.get(article.slug)
-          if (!existing || article.language === 'it') {
-            bySlug.set(article.slug, article)
-          }
-        }
-        setArticles(Array.from(bySlug.values()))
-      })
-      .catch(console.error)
-  }, [])
+export default function AboutPage({ records }) {
+  const articles = [...new Set(records.map(a => a.slug))]
+    .map(slug => getPrimary(findBySlug(records, slug)))
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: 'Riccardo Bovetti',
-    url: 'https://writing.rbovetti.com',
+    '@id': 'https://rbovetti.com/#riccardo-bovetti',
+    url: 'https://writing.rbovetti.com/about',
     sameAs: ['https://www.linkedin.com/in/rbovetti'],
     knowsAbout: [
       'Artificial Intelligence',
@@ -42,7 +27,7 @@ export default function AboutPage() {
   return (
     <>
       <SEOHead
-        title="Riccardo Bovetti — AI, Finance e Filosofia della Tecnologia"
+        title="AI, Finance e filosofia della tecnologia"
         description="Paper e riflessioni di Riccardo Bovetti su AI governance, Finance Technology, agenti artificiali e filosofia della tecnologia."
         url="/about"
       />

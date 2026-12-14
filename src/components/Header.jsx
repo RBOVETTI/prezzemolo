@@ -3,14 +3,15 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const SiteTitle = pathname === '/' ? 'h1' : 'p';
 
   return (
     <header className="fixed top-0 left-0 right-0 bg-bg border-b border-accent-cold/10 py-8 z-40">
       <div className="container mx-auto px-5 max-w-6xl flex items-center justify-between">
         <div>
-          <h1 className="text-3xl md:text-4xl font-serif font-light text-text-primary mb-1 tracking-wide">
+          <SiteTitle className="site-title text-3xl md:text-4xl font-serif font-light text-text-primary mb-1 tracking-wide">
             All you need is thought
-          </h1>
+          </SiteTitle>
           <p className="text-text-secondary text-sm md:text-base font-serif">
             di Riccardo Bovetti
           </p>
@@ -73,7 +74,7 @@ export default function Header() {
 
           {/* Torna a rbovetti.com */}
           <a
-            href="https://www.rbovetti.com"
+            href="https://rbovetti.com/"
             title="Torna a rbovetti.com"
             className="text-text-secondary hover:text-accent-warm transition-colors"
           >

@@ -1,51 +1,32 @@
-import { useState, useEffect } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { useParams, Link, Navigate } from 'react-router-dom'
 import { findBySlug, getPrimary, isPair } from '../utils/articles'
+import { readingGuides } from '../utils/readingGuides'
 import { buildScholarlyArticleJsonLd } from '../utils/seo'
 import SEOHead from '../components/SEOHead'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import Modal from '../components/Modal'
-import PDFCarousel from '../components/PDFCarousel'
 import LeadGenModal from '../components/LeadGenModal'
 
-export default function ArticlePage() {
+const PDFCarousel = lazy(() => import('../components/PDFCarousel'))
+
+export default function ArticlePage({ records }) {
   const { slug } = useParams()
-  const navigate = useNavigate()
-  const [allArticles, setAllArticles] = useState([])
-  const [articles, setArticles] = useState([])
+  const articles = findBySlug(records, slug)
   const [activeLanguage, setActiveLanguage] = useState(null)
   const [carouselModal, setCarouselModal] = useState({ isOpen: false, title: '', file: '' })
   const [leadGenModal, setLeadGenModal] = useState({ isOpen: false, article: null })
 
-  useEffect(() => {
-    fetch('/articles.json')
-      .then(res => res.json())
-      .then(data => setAllArticles(data.articles))
-      .catch(console.error)
-  }, [])
-
-  useEffect(() => {
-    if (!allArticles.length) return
-    const found = findBySlug(allArticles, slug)
-    if (!found.length) {
-      navigate('/', { replace: true })
-      return
-    }
-    setArticles(found)
-    setActiveLanguage(getPrimary(found).language)
-  }, [allArticles, slug, navigate])
-
-  if (!articles.length) return null
+  if (!articles.length) return <Navigate to="/" replace />
 
   const primary = getPrimary(articles)
   const bilingual = isPair(articles)
   const active = articles.find(a => a.language === activeLanguage) ?? primary
+  const reading = readingGuides[slug]
 
   const handleOptionClick = (option, article) => {
-    if (option.type === 'download') {
-      window.open(option.file, '_blank')
-    } else if (option.type === 'carousel') {
+    if (option.type === 'carousel') {
       setCarouselModal({ isOpen: true, title: article.title, file: option.file })
     } else if (option.type === 'protected-download') {
       setLeadGenModal({ isOpen: true, article })
@@ -56,16 +37,15 @@ export default function ArticlePage() {
     <>
       <SEOHead
         title={primary.title}
-        description={primary.abstract || primary.description}
+        description={reading?.answer || primary.description || primary.abstract}
         url={`/articles/${slug}`}
         language={primary.language}
         type="article"
-        hreflangSameUrl={bilingual}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildScholarlyArticleJsonLd(primary, slug))
+          __html: JSON.stringify(buildScholarlyArticleJsonLd(primary, slug)).replaceAll('<', '\\u003c')
         }}
       />
 
@@ -88,7 +68,7 @@ export default function ArticlePage() {
                     key={a.language}
                     onClick={() => setActiveLanguage(a.language)}
                     className={`px-3 py-1 rounded-full text-sm font-medium border transition-all ${
-                      activeLanguage === a.language
+                      active.language === a.language
                         ? 'bg-accent-cold text-white border-accent-cold'
                         : 'bg-transparent text-accent-cold border-accent-cold/50 hover:border-accent-cold'
                     }`}
@@ -104,7 +84,14 @@ export default function ArticlePage() {
             {active.title}
           </h1>
 
-          <div className="text-text-secondary leading-relaxed mb-10 text-lg">
+          <p className="mb-6"><Link to="/about" className="text-accent-warm underline">Riccardo Bovetti</Link></p>
+          {reading && active.language === 'it' && (
+            <section className="mb-8 border-l-2 border-accent-warm pl-5">
+              <h2 className="text-xl font-serif mb-2">{reading.question}</h2>
+              <p className="leading-relaxed">{reading.answer}</p>
+            </section>
+          )}
+          <div lang={active.language} className="text-text-secondary leading-relaxed mb-10 text-lg">
             {active.abstract ? (
               <div dangerouslySetInnerHTML={{ __html: active.abstract }} />
             ) : (
@@ -114,7 +101,12 @@ export default function ArticlePage() {
 
           <div className="flex flex-wrap gap-3">
             {active.options?.map((option, i) => (
-              <button
+              option.type === 'download' ? (
+                <a key={i} href={option.file} target="_blank" rel="noopener noreferrer"
+                   className="px-6 py-3 rounded font-medium bg-accent-warm hover:bg-accent-warm/90 text-white">
+                  {option.label}
+                </a>
+              ) : <button
                 key={i}
                 onClick={() => handleOptionClick(option, active)}
                 className={`px-6 py-3 rounded font-medium transition-all hover:-translate-y-0.5 hover:shadow-lg ${
@@ -127,6 +119,9 @@ export default function ArticlePage() {
               </button>
             ))}
           </div>
+          {reading && active.language === 'it' && (
+            <p className="mt-8"><a className="text-accent-warm underline" href={reading.url}>{reading.label} →</a></p>
+          )}
         </main>
         <Footer />
       </div>
@@ -136,7 +131,9 @@ export default function ArticlePage() {
         onClose={() => setCarouselModal({ isOpen: false, title: '', file: '' })}
         title={carouselModal.title}
       >
-        <PDFCarousel pdfUrl={carouselModal.file} title={carouselModal.title} />
+        <Suspense fallback={<p>Caricamento…</p>}>
+          <PDFCarousel pdfUrl={carouselModal.file} title={carouselModal.title} />
+        </Suspense>
       </Modal>
 
       {leadGenModal.isOpen && (

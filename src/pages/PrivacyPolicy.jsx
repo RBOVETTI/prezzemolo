@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
 
         <div className="bg-white rounded-lg p-8 text-text-secondary space-y-6 border border-accent-cold/10">
           <p className="text-sm text-text-secondary">
-            <strong>Ultimo aggiornamento:</strong> {new Date().toLocaleDateString('it-IT')}
+            <strong>Ultimo aggiornamento:</strong> 11 maggio 2026
           </p>
 
           <section>

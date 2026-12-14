@@ -11,13 +11,15 @@ export default function SEOHead({
   image = DEFAULT_IMAGE,
   language = 'it',
   type = 'website',
-  hreflangSameUrl = false,
 }) {
   const fullTitle = title
     ? `${title} — Riccardo Bovetti`
-    : 'All you need is thought — Riccardo Bovetti'
+    : 'Saggi su AI, lavoro e filosofia della tecnologia | Riccardo Bovetti'
   const fullUrl = url ? `${SITE_URL}${url}` : SITE_URL
-  const truncatedDescription = description?.slice(0, 155) ?? ''
+  const plain = (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  const truncatedDescription = plain.length > 160
+    ? plain.slice(0, 159).replace(/\s+\S*$/, '') + '…'
+    : plain
 
   return (
     <Helmet>
@@ -33,13 +35,6 @@ export default function SEOHead({
       <meta property="og:image" content={image} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content={language === 'it' ? 'it_IT' : 'en_US'} />
-      {hreflangSameUrl && (
-        <>
-          <link rel="alternate" hrefLang="it" href={fullUrl} />
-          <link rel="alternate" hrefLang="en" href={fullUrl} />
-          <link rel="alternate" hrefLang="x-default" href={fullUrl} />
-        </>
-      )}
     </Helmet>
   )
 }

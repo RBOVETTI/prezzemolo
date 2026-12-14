@@ -35,8 +35,8 @@ body {
 
 /* === Bovetti Design System pass (editorial-civic) — keep in sync across sites === */
 html body{font-family:var(--font-serif);font-weight:400;color:var(--text-body);background-color:var(--surface-page);background-image:none}
-html body :is(h1,h2,h3){font-family:var(--font-display)!important;font-weight:850!important;font-stretch:85%;text-transform:uppercase!important;letter-spacing:-.005em;line-height:1.05;color:var(--text-heading)}
-html body h1{font-stretch:78%;line-height:.95;letter-spacing:-.015em}
+html body :is(h1,h2,h3,.site-title){font-family:var(--font-display)!important;font-weight:850!important;font-stretch:85%;text-transform:uppercase!important;letter-spacing:-.005em;line-height:1.05;color:var(--text-heading)}
+html body :is(h1,.site-title){font-stretch:78%;line-height:.95;letter-spacing:-.015em}
 html body :is(h4,h5,h6){font-family:var(--font-display)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;color:var(--text-heading)}
 html body :is(.eyebrow,[class*="eyebrow"],[class*="kicker"],[class*="-label"],.badge):not([class*="rb-book"]){font-family:var(--font-mono);font-weight:600;font-size:12px;letter-spacing:var(--ls-label);text-transform:uppercase;color:var(--text-accent)}
 html body :is(.hero-subtitle,[class*="subtitle"],.lead){font-family:var(--font-serif);font-style:italic;font-weight:400;color:var(--ink-900)}
