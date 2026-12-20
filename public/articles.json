@@ -462,6 +462,29 @@
         "Un confronto senza fronzoli tra le offerte dei diversi \"editori\"",
         "Un primo elemento di indirizzo sui temi del costo"
       ]
+    },
+    {
+      "id": 22,
+      "title": "Lento, veloce, prima o dopo. Dove è finito il pensiero nell’era dell’AI?",
+      "slug": "lento-veloce-prima-o-dopo",
+      "abstract": "<p><em>Kahneman, i decision model e il System 0 dell’impresa</em></p><p>Nel 2026 la metafora di Kahneman è diventata un listino: i «System One model» promettono decisioni rapide e calibrate, i modelli di ragionamento rendono il Sistema 2 la configurazione predefinita, mentre il System 0 di Chiriatti e colleghi e il Sistema 3 di Shaw e Nave descrivono come l’AI riorganizzi il pensiero di chi la usa. L’articolo distingue i due piani su cui oggi si applicano questi numeri, dentro la macchina e tra la macchina e chi la usa, e li ricongiunge nei processi aziendali. Propone l’ipotesi che un decision model collocato a monte di un processo funzioni come System 0 dell’organizzazione, ne discute le conseguenze per la deriva cognitiva e per la resa cognitiva qualificata, e la traduce in alcune domande per chi governa le decisioni.</p>",
+      "description": "Dai sistemi di Kahneman ai decision model: l’ipotesi del System 0 dell’impresa esplora come l’AI a monte dei processi decida quali casi arrivano alle persone.",
+      "topic": "GENAI",
+      "language": "it",
+      "linkedArticleId": null,
+      "protected": false,
+      "options": [
+        {
+          "type": "download",
+          "label": "Scarica l'articolo",
+          "file": "/articles/LENTOVELOCEPRIMADOPO.pdf"
+        },
+        {
+          "type": "carousel",
+          "label": "Sfoglia il carosello",
+          "file": "/articles/LENTOVELOCEPRIMADOPO-CAROSELLO.pdf"
+        }
+      ]
     }
   ]
 }
