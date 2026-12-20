@@ -1,41 +1,21 @@
-/* Book promo banner + modal — Bovetti Design System (PromoBanner / Modal). Shared across sites. */
-.rb-book-promo,.rb-book-modal{box-sizing:border-box;color:var(--ink-900,#121417);font-family:var(--font-serif,'Source Serif 4',Georgia,serif)}
-.rb-book-promo *,.rb-book-modal *{box-sizing:border-box}
+/* Book promo banner — Bovetti Design System. Shared across sites. */
+.rb-book-promo{box-sizing:border-box;color:var(--ink-900,#121417);font-family:var(--font-serif,'Source Serif 4',Georgia,serif)}
+.rb-book-promo *{box-sizing:border-box}
 .rb-book-promo{position:sticky;top:0;z-index:3000;width:100%;background:var(--ocra-400,#f2b42c);border-bottom:2px solid var(--ink-900,#121417)}
 .rb-book-promo__close,[data-rb-book-promo-close]{position:absolute;top:8px;right:12px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--ink-900,#121417);cursor:pointer;font:400 22px/1 var(--font-display,'Archivo',sans-serif)}
 .rb-book-promo__close:hover,.rb-book-promo__close:focus-visible,[data-rb-book-promo-close]:hover,[data-rb-book-promo-close]:focus-visible{background:var(--ink-900,#121417);color:var(--ocra-400,#f2b42c)}
 .rb-book-promo__inner{display:flex;align-items:center;gap:16px;width:min(1200px,100%);min-height:68px;margin:0 auto;padding:10px clamp(16px,4vw,40px);padding-right:clamp(56px,7vw,84px);color:inherit;text-decoration:none}
 .rb-book-promo__inner:hover{color:inherit;text-decoration:none}
-.rb-book-promo__cover,.rb-book-modal__cover{flex:0 0 auto;display:block;width:34px;height:48px;border:1.5px solid var(--ink-900,#121417);border-radius:0;background:var(--paper-100,#eeeae0);object-fit:cover;object-position:center}
+.rb-book-promo__cover{flex:0 0 auto;display:block;width:34px;height:48px;border:1.5px solid var(--ink-900,#121417);border-radius:0;background:var(--paper-100,#eeeae0);object-fit:cover;object-position:center}
 .rb-book-promo__copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0;line-height:1.3}
-.rb-book-promo__kicker,.rb-book-modal__kicker{display:inline-flex;padding:5px 8px 4px;background:var(--ink-900,#121417);color:var(--paper-50,#f7f4ed);font:600 12px/1 var(--font-mono,'IBM Plex Mono',monospace);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.rb-book-promo__kicker{display:inline-flex;padding:5px 8px 4px;background:var(--ink-900,#121417);color:var(--paper-50,#f7f4ed);font:600 12px/1 var(--font-mono,'IBM Plex Mono',monospace);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .rb-book-promo__copy strong{font:700 16px/1.2 var(--font-display,'Archivo',sans-serif);color:var(--ink-900,#121417)}
 .rb-book-promo__copy span:last-child{flex:1 1 240px;min-width:0;font-size:15px;color:var(--ink-900,#121417)}
-.rb-book-promo__cta,.rb-book-modal__cta{flex:0 0 auto;margin-left:auto;padding-bottom:3px;box-shadow:inset 0 -2px 0 var(--ink-900,#121417);color:var(--ink-900,#121417);font:700 12px/1 var(--font-display,'Archivo',sans-serif);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.rb-book-promo__cta::after,.rb-book-modal__cta::after{content:" →"}
-.rb-book-promo[hidden],.rb-book-modal[hidden]{display:none!important}
-.rb-book-modal{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:24px}
-.rb-book-modal__backdrop{position:absolute;inset:0;background:var(--scrim,rgba(18,20,23,.72))}
-.rb-book-modal__dialog{position:relative;width:min(720px,100%);max-height:min(680px,calc(100vh - 48px));overflow:auto;padding:clamp(24px,5vw,38px);border:2px solid var(--ink-900,#121417);border-top:6px solid var(--signal-500,#e8501f);border-radius:0;background:var(--paper-0,#fff);box-shadow:6px 6px 0 var(--ink-900,#121417)}
-.rb-book-modal__close{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:2px solid var(--ink-900,#121417);border-radius:0;background:var(--paper-0,#fff);color:var(--ink-900,#121417);cursor:pointer;font:400 22px/1 var(--font-display,'Archivo',sans-serif)}
-.rb-book-modal__close:hover{background:var(--ink-900,#121417);color:var(--paper-50,#f7f4ed)}
-.rb-book-modal__link{display:grid;grid-template-columns:auto 1fr;gap:22px;color:inherit;text-decoration:none}
-.rb-book-modal__link:hover{color:inherit;text-decoration:none}
-.rb-book-modal__cover{width:150px;height:210px;box-shadow:var(--shadow-hard-sm,3px 3px 0 #121417)}
-.rb-book-modal__content{display:grid;gap:12px;min-width:0;padding-right:28px;align-content:start}
-.rb-book-modal__kicker{justify-self:start}
-.rb-book-modal__content h2{margin:0;color:var(--ink-900,#121417);font:850 clamp(28px,4vw,40px)/1.05 var(--font-display,'Archivo',sans-serif);font-stretch:85%;text-transform:uppercase;letter-spacing:0}
-.rb-book-modal__content p{margin:0;color:var(--ink-700,#2b2f36);font-size:17px;line-height:1.55}
-.rb-book-modal__cta{justify-self:start;margin-left:0;margin-top:6px}
-.rb-book-modal__amazon{display:inline-block;margin-top:20px;color:var(--blu-600,#1f45c9);font-size:15px;text-decoration:underline;text-underline-offset:3px}
-.rb-book-modal__amazon:hover{color:var(--blu-700,#16339a)}
-.rb-book-modal-open,.rb-book-modal-open body{overflow:hidden}
+.rb-book-promo__cta{flex:0 0 auto;margin-left:auto;padding-bottom:3px;box-shadow:inset 0 -2px 0 var(--ink-900,#121417);color:var(--ink-900,#121417);font:700 12px/1 var(--font-display,'Archivo',sans-serif);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.rb-book-promo__cta::after{content:" →"}
+.rb-book-promo[hidden]{display:none!important}
 @media (max-width:640px){
 .rb-book-promo__inner{align-items:flex-start;gap:10px;min-height:0;padding:9px 56px 9px 14px}
-.rb-book-promo__cta{display:none}
-.rb-book-modal{align-items:end;padding:14px}
-.rb-book-modal__dialog{max-height:calc(100vh - 28px);padding:24px 20px}
-.rb-book-modal__link{grid-template-columns:1fr;gap:18px}
-.rb-book-modal__cover{width:96px;height:134px}
-.rb-book-modal__content{padding-right:0}
+.rb-book-promo__kicker{white-space:normal}
+.rb-book-promo__cta,.rb-book-promo__copy span:last-child{display:none}
 }

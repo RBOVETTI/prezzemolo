@@ -2,16 +2,14 @@
   var promos = Array.prototype.slice.call(
     document.querySelectorAll("[data-rb-book-promo]")
   );
-  var modals = Array.prototype.slice.call(
-    document.querySelectorAll("[data-rb-book-modal]")
-  );
 
-  if (!promos.length || !modals.length) {
+  if (!promos.length) {
     return;
   }
 
   var siteId = promos[0].getAttribute("data-rb-book-site") || "site";
   var activeLang = "";
+  var promoDismissed = false;
   var promoDismissKey = "rb-book-promo-dismissed:" + siteId;
 
   function addPromoCloseButtons() {
@@ -36,13 +34,14 @@
 
   function isPromoDismissed() {
     try {
-      return window.localStorage.getItem(promoDismissKey) === "1";
+      return promoDismissed || window.localStorage.getItem(promoDismissKey) === "1";
     } catch (error) {
-      return false;
+      return promoDismissed;
     }
   }
 
   function dismissPromos() {
+    promoDismissed = true;
     promos.forEach(function (promo) {
       promo.setAttribute("hidden", "");
     });
@@ -117,34 +116,6 @@
     );
   }
 
-  function getStorageKey(lang) {
-    return "rb-book-promo-seen:" + siteId + ":" + lang;
-  }
-
-  function getModal(lang) {
-    return (
-      modals.filter(function (candidate) {
-        return normalizeLang(candidate.getAttribute("data-rb-book-lang")) === lang;
-      })[0] || modals[0]
-    );
-  }
-
-  function hasSeenModal(lang) {
-    try {
-      return window.localStorage.getItem(getStorageKey(lang)) === "1";
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function markModalSeen(lang) {
-    try {
-      window.localStorage.setItem(getStorageKey(lang), "1");
-    } catch (error) {
-      return;
-    }
-  }
-
   function syncPromos(lang) {
     var nextLang = lang || getActiveLang();
     activeLang = nextLang;
@@ -166,36 +137,6 @@
     });
   }
 
-  function closeModals() {
-    modals.forEach(function (modal) {
-      modal.setAttribute("hidden", "");
-    });
-    document.documentElement.classList.remove("rb-book-modal-open");
-  }
-
-  function openModal(lang) {
-    var nextLang = lang || getActiveLang();
-    var modal = getModal(nextLang);
-
-    closeModals();
-    modal.removeAttribute("hidden");
-    document.documentElement.classList.add("rb-book-modal-open");
-    markModalSeen(nextLang);
-
-    var closeButton = modal.querySelector("[data-rb-book-modal-close]");
-    if (closeButton) {
-      closeButton.focus({ preventScroll: true });
-    }
-  }
-
-  modals.forEach(function (modal) {
-    modal.addEventListener("click", function (event) {
-      if (event.target.closest("[data-rb-book-modal-close]")) {
-        closeModals();
-      }
-    });
-  });
-
   addPromoCloseButtons();
 
   document.addEventListener("click", function (event) {
@@ -203,12 +144,6 @@
       event.preventDefault();
       event.stopPropagation();
       dismissPromos();
-    }
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      closeModals();
     }
   });
 
@@ -236,11 +171,4 @@
   }
 
   syncPromos(getActiveLang());
-
-  if (!hasSeenModal(activeLang)) {
-    window.setTimeout(function () {
-      // Keep direct links readable, including navigation during the delay.
-      if (window.location.pathname === "/") openModal(activeLang);
-    }, 450);
-  }
 })();
