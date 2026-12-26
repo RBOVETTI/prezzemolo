@@ -3,6 +3,65 @@ import Modal from './Modal';
 
 const LS_KEY = 'prezzemolo_downloads';
 
+const STRINGS = {
+  it: {
+    nameError: 'Il nome deve contenere almeno 2 caratteri',
+    emailError: 'Inserisci un indirizzo email valido',
+    consentError: 'Devi accettare la privacy policy per procedere',
+    error: 'Errore: ',
+    genericError: 'Si è verificato un errore',
+    connectionError: 'Errore di connessione. Riprova più tardi.',
+    thanks: 'Grazie!',
+    started: 'Il download del documento dovrebbe partire automaticamente.',
+    emailSent: "Riceverai anche un'email con il link al documento.",
+    manual: 'Download manuale',
+    already: 'Hai già richiesto questo documento. Puoi scaricarlo direttamente.',
+    download: 'Scarica il documento',
+    notYou: 'Non sei tu? Registra un nuovo accesso',
+    inside: 'Cosa troverai in questo documento:',
+    formTitle: 'Compila il form per scaricare il documento',
+    name: 'Nome e Cognome *',
+    namePlaceholder: 'Mario Rossi',
+    emailPlaceholder: 'mario.rossi@example.com',
+    company: 'Azienda',
+    companyPlaceholder: 'Nome azienda',
+    role: 'Ruolo',
+    rolePlaceholder: 'Es. CTO, CFO, Manager',
+    consentStart: 'Ho letto e accetto la',
+    consentEnd: 'e acconsento al trattamento dei miei dati personali. *',
+    sending: 'Invio in corso...',
+    required: '* Campi obbligatori',
+  },
+  en: {
+    nameError: 'Your name must be at least 2 characters long',
+    emailError: 'Enter a valid email address',
+    consentError: 'You must accept the privacy policy to continue',
+    error: 'Error: ',
+    genericError: 'Something went wrong',
+    connectionError: 'Connection error. Please try again later.',
+    thanks: 'Thank you!',
+    started: 'Your download should start automatically.',
+    emailSent: 'You will also receive an email with the link to the document.',
+    manual: 'Download manually',
+    already: 'You have already requested this document. You can download it directly.',
+    download: 'Download the document',
+    notYou: 'Not you? Register a new access',
+    inside: 'What you will find in this document:',
+    formTitle: 'Fill in the form to download the document',
+    name: 'Full name *',
+    namePlaceholder: 'Jane Smith',
+    emailPlaceholder: 'jane.smith@example.com',
+    company: 'Company',
+    companyPlaceholder: 'Company name',
+    role: 'Role',
+    rolePlaceholder: 'E.g. CTO, CFO, Manager',
+    consentStart: 'I have read and accept the',
+    consentEnd: 'and I consent to the processing of my personal data. *',
+    sending: 'Sending...',
+    required: '* Required fields',
+  },
+};
+
 function getDownloaded() {
   try {
     return JSON.parse(localStorage.getItem(LS_KEY) || '[]');
@@ -24,6 +83,8 @@ function saveDownloaded(title) {
 
 export default function LeadGenModal({ isOpen, onClose, article }) {
   if (!article) return null;
+  const language = article.language === 'en' ? 'en' : 'it';
+  const t = STRINGS[language];
 
   const [formData, setFormData] = useState({
     name: '',
@@ -50,11 +111,11 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
   const validateField = (name, value) => {
     switch (name) {
       case 'name':
-        return value.trim().length < 2 ? 'Il nome deve contenere almeno 2 caratteri' : '';
+        return value.trim().length < 2 ? t.nameError : '';
       case 'email':
-        return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'Inserisci un indirizzo email valido' : '';
+        return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? t.emailError : '';
       case 'gdprConsent':
-        return !value ? 'Devi accettare la privacy policy per procedere' : '';
+        return !value ? t.consentError : '';
       default:
         return '';
     }
@@ -86,6 +147,7 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
         body: JSON.stringify({
           ...formData,
           articleTitle: article.title,
+          language,
           pdfUrl: window.location.origin + protectedOpt?.file,
         }),
       });
@@ -98,10 +160,10 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
         setShowThankYou(true);
         setTimeout(() => window.open(data.downloadUrl, '_blank'), 1000);
       } else {
-        alert('Errore: ' + (data.error || 'Si è verificato un errore'));
+        alert(t.error + (data.error || t.genericError));
       }
     } catch {
-      alert('Errore di connessione. Riprova più tardi.');
+      alert(t.connectionError);
     } finally {
       setIsSubmitting(false);
     }
@@ -113,12 +175,12 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
       <Modal isOpen={isOpen} onClose={onClose}>
         <div className="p-8 text-center">
           <div className="text-6xl mb-4 text-accent-warm">✓</div>
-          <h2 className="text-3xl font-serif font-medium text-accent-warm mb-4">Grazie!</h2>
+          <h2 className="text-3xl font-serif font-medium text-accent-warm mb-4">{t.thanks}</h2>
           <p className="text-text-secondary mb-4">
-            Il download del documento dovrebbe partire automaticamente.
+            {t.started}
           </p>
           <p className="text-text-secondary mb-6">
-            Riceverai anche un'email con il link al documento.
+            {t.emailSent}
           </p>
           {downloadUrl && (
             <a
@@ -127,7 +189,7 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
               rel="noopener noreferrer"
               className="inline-block px-6 py-3 bg-accent-warm text-white font-medium rounded hover:bg-accent-warm/90 transition-colors"
             >
-              Download manuale
+              {t.manual}
             </a>
           )}
         </div>
@@ -143,7 +205,7 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
           <div className="text-6xl mb-4 text-accent-warm">↓</div>
           <h2 className="text-3xl font-serif font-medium text-accent-warm mb-4">{article.title}</h2>
           <p className="text-text-secondary mb-6">
-            Hai già richiesto questo documento. Puoi scaricarlo direttamente.
+            {t.already}
           </p>
           <a
             href={directUrl}
@@ -151,14 +213,14 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
             rel="noopener noreferrer"
             className="inline-block px-6 py-3 bg-accent-warm text-white font-medium rounded hover:bg-accent-warm/90 transition-colors"
           >
-            Scarica il documento
+            {t.download}
           </a>
           <div className="mt-6">
             <button
               onClick={() => setForceForm(true)}
               className="text-sm text-text-secondary hover:text-accent-warm underline"
             >
-              Non sei tu? Registra un nuovo accesso
+              {t.notYou}
             </button>
           </div>
         </div>
@@ -189,7 +251,7 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
 
         {article.benefits && article.benefits.length > 0 && (
           <div className="mb-8">
-            <h3 className="text-xl font-serif font-medium text-text-primary mb-4">Cosa troverai in questo documento:</h3>
+            <h3 className="text-xl font-serif font-medium text-text-primary mb-4">{t.inside}</h3>
             <ul className="space-y-2">
               {article.benefits.map((benefit, index) => (
                 <li key={index} className="flex items-start">
@@ -202,17 +264,17 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <h3 className="text-xl font-serif font-medium text-text-primary mb-4">Compila il form per scaricare il documento</h3>
+          <h3 className="text-xl font-serif font-medium text-text-primary mb-4">{t.formTitle}</h3>
 
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-text-primary mb-1">Nome e Cognome *</label>
+            <label htmlFor="name" className="block text-sm font-medium text-text-primary mb-1">{t.name}</label>
             <input
               type="text"
               id="name"
               name="name"
               value={formData.name}
               onChange={handleChange}
-              placeholder="Mario Rossi"
+              placeholder={t.namePlaceholder}
               className={`w-full px-4 py-3 bg-white border ${errors.name ? 'border-red-500' : 'border-accent-cold/20'} rounded text-text-primary placeholder-text-secondary/50 focus:border-accent-cold focus:outline-none`}
               required
             />
@@ -227,7 +289,7 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder="mario.rossi@example.com"
+              placeholder={t.emailPlaceholder}
               className={`w-full px-4 py-3 bg-white border ${errors.email ? 'border-red-500' : 'border-accent-cold/20'} rounded text-text-primary placeholder-text-secondary/50 focus:border-accent-cold focus:outline-none`}
               required
             />
@@ -235,27 +297,27 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
           </div>
 
           <div>
-            <label htmlFor="company" className="block text-sm font-medium text-text-primary mb-1">Azienda</label>
+            <label htmlFor="company" className="block text-sm font-medium text-text-primary mb-1">{t.company}</label>
             <input
               type="text"
               id="company"
               name="company"
               value={formData.company}
               onChange={handleChange}
-              placeholder="Nome azienda"
+              placeholder={t.companyPlaceholder}
               className="w-full px-4 py-3 bg-white border border-accent-cold/20 rounded text-text-primary placeholder-text-secondary/50 focus:border-accent-cold focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="role" className="block text-sm font-medium text-text-primary mb-1">Ruolo</label>
+            <label htmlFor="role" className="block text-sm font-medium text-text-primary mb-1">{t.role}</label>
             <input
               type="text"
               id="role"
               name="role"
               value={formData.role}
               onChange={handleChange}
-              placeholder="Es. CTO, CFO, Manager"
+              placeholder={t.rolePlaceholder}
               className="w-full px-4 py-3 bg-white border border-accent-cold/20 rounded text-text-primary placeholder-text-secondary/50 focus:border-accent-cold focus:outline-none"
             />
           </div>
@@ -271,11 +333,11 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
                 required
               />
               <span className="ml-3 text-sm text-text-secondary">
-                Ho letto e accetto la{' '}
+                {t.consentStart}{' '}
                 <a href="/privacy-policy" target="_blank" className="text-accent-warm hover:underline">
                   Privacy Policy
                 </a>{' '}
-                e acconsento al trattamento dei miei dati personali. *
+                {t.consentEnd}
               </span>
             </label>
             {errors.gdprConsent && <p className="text-red-500 text-sm mt-1">{errors.gdprConsent}</p>}
@@ -286,10 +348,10 @@ export default function LeadGenModal({ isOpen, onClose, article }) {
             disabled={isSubmitting}
             className="w-full px-6 py-4 bg-accent-warm text-white font-medium rounded hover:bg-accent-warm/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-lg"
           >
-            {isSubmitting ? 'Invio in corso...' : 'Scarica il documento'}
+            {isSubmitting ? t.sending : t.download}
           </button>
 
-          <p className="text-xs text-text-secondary text-center">* Campi obbligatori</p>
+          <p className="text-xs text-text-secondary text-center">{t.required}</p>
         </form>
       </div>
     </Modal>

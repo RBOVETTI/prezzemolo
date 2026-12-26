@@ -20,7 +20,7 @@ export const readingGuides = {
   },
   'framework-integrazione-ai': {
     question: 'Come passare dai progetti pilota all’adozione aziendale?',
-    answer: 'Il modello incrocia i livelli di integrazione dell’AI con le funzioni aziendali. Questa matrice permette di individuare dove un progetto pilota dipende da dati, decisioni o competenze di un’altra funzione.',
+    answer: 'Il modello incrocia quattro livelli di integrazione dell’AI con quattro domini: risorse, dati, use case e strumenti. Questa matrice permette di individuare da quali dati, competenze e controlli dipende un progetto pilota.',
     url: 'https://aidoption.rbovetti.com/step-operativi',
     label: 'Esamina i dieci passi per adottare l’AI in azienda',
   },

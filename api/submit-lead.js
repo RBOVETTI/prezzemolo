@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, company, role, articleTitle, pdfUrl, gdprConsent } = req.body;
+    const { name, email, company, role, articleTitle, pdfUrl, gdprConsent, language } = req.body;
 
     // Validazione dati
     if (!name || !email || !articleTitle || !pdfUrl || !gdprConsent) {
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     }
 
     // 2. Invia email all'utente
-    await sendEmailToUser({ name, email, articleTitle, pdfUrl });
+    await sendEmailToUser({ name, email, articleTitle, pdfUrl, language });
 
     // 3. Invia notifica a te (opzionale)
     await sendNotificationToOwner({ name, email, company, role, articleTitle });
@@ -96,7 +96,29 @@ async function saveToGoogleSheets(data) {
 }
 
 // Funzione per inviare email all'utente
-async function sendEmailToUser({ name, email, articleTitle, pdfUrl }) {
+async function sendEmailToUser({ name, email, articleTitle, pdfUrl, language }) {
+  const t = language === 'en'
+    ? {
+        subject: 'Your document',
+        hello: 'Hello',
+        intro: 'Thank you for your interest. Here is the document you requested:',
+        button: 'Download the PDF',
+        fallback: 'If the download does not start automatically, you can use the link above.',
+        closing: 'Enjoy the read!',
+        reason: 'You received this email because you requested a document download.',
+        unsubscribe: 'Delete my data',
+      }
+    : {
+        subject: 'Il tuo documento',
+        hello: 'Ciao',
+        intro: 'Grazie per il tuo interesse. Ecco il documento che hai richiesto:',
+        button: 'Scarica il PDF',
+        fallback: 'Se il download non parte automaticamente, puoi usare il link qui sopra.',
+        closing: 'Buona lettura!',
+        reason: 'Hai ricevuto questa email perché hai richiesto il download di un documento.',
+        unsubscribe: 'Cancella i miei dati',
+      };
+
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
@@ -108,7 +130,7 @@ async function sendEmailToUser({ name, email, articleTitle, pdfUrl }) {
   const mailOptions = {
     from: `"All you need is thought" <${process.env.GMAIL_USER}>`,
     to: email,
-    subject: `Il tuo documento: ${articleTitle}`,
+    subject: `${t.subject}: ${articleTitle}`,
     html: `
       <!DOCTYPE html>
       <html>
@@ -129,18 +151,18 @@ async function sendEmailToUser({ name, email, articleTitle, pdfUrl }) {
             <h1>All you need is thought</h1>
           </div>
           <div class="content">
-            <h2>Ciao ${name}!</h2>
-            <p>Grazie per il tuo interesse. Ecco il documento che hai richiesto:</p>
+            <h2>${t.hello} ${name}!</h2>
+            <p>${t.intro}</p>
             <h3>${articleTitle}</h3>
             <p style="text-align: center;">
-              <a href="${pdfUrl}" class="button">Scarica il PDF</a>
+              <a href="${pdfUrl}" class="button">${t.button}</a>
             </p>
-            <p>Se il download non parte automaticamente, puoi usare il link qui sopra.</p>
-            <p>Buona lettura!</p>
+            <p>${t.fallback}</p>
+            <p>${t.closing}</p>
           </div>
           <div class="footer">
-            <p>Hai ricevuto questa email perché hai richiesto il download di un documento.</p>
-            <p><a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/privacy-policy">Privacy Policy</a> | <a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/api/unsubscribe?email=${encodeURIComponent(email)}">Cancella i miei dati</a></p>
+            <p>${t.reason}</p>
+            <p><a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/privacy-policy">Privacy Policy</a> | <a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/api/unsubscribe?email=${encodeURIComponent(email)}">${t.unsubscribe}</a></p>
           </div>
         </div>
       </body>
