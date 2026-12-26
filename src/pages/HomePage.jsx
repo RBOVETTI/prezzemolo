@@ -87,7 +87,7 @@ export default function HomePage({ articles }) {
             </p>
           </div>
         ) : (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12 items-start">
             {filteredArticles.map((article) => (
               <ArticleCard
                 key={article.id}

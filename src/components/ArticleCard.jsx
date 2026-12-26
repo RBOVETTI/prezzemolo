@@ -1,6 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function ArticleCard({ article, onOpenCarousel, onOpenLeadGen }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const descriptionId = `article-description-${article.id}`;
+  const toggleLabel = article.language === 'it'
+    ? (isOpen ? 'Nascondi la descrizione' : 'Mostra la descrizione')
+    : (isOpen ? 'Hide the description' : 'Show the description');
   const languageLabel = article.language === 'it' ? 'Italiano' : 'English';
 
   const handleOptionClick = (option) => {
@@ -31,14 +37,29 @@ export default function ArticleCard({ article, onOpenCarousel, onOpenLeadGen }) 
 
       <div className="p-8 flex flex-col flex-grow">
         <div className="mb-4">
-          <Link
-            to={`/articles/${article.slug}`}
-            className="hover:text-accent-warm transition-colors"
-          >
-            <h2 className="text-xl font-serif font-medium text-text-primary mb-3">
-              {article.title}
-            </h2>
-          </Link>
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <Link
+              to={`/articles/${article.slug}`}
+              className="hover:text-accent-warm transition-colors"
+            >
+              <h2 className="text-xl font-serif font-medium text-text-primary">
+                {article.title}
+              </h2>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsOpen(open => !open)}
+              aria-expanded={isOpen}
+              aria-controls={descriptionId}
+              aria-label={`${toggleLabel}: ${article.title}`}
+              title={toggleLabel}
+              className="flex-none w-11 h-11 flex items-center justify-center border border-text-primary text-text-primary hover:bg-text-primary hover:text-white transition-colors"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" className={`w-5 h-5 transition-transform ${isOpen ? 'rotate-180' : ''}`}>
+                <path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
 
         <div className="flex gap-3 mb-4 flex-wrap">
           <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-accent-warm/10 text-accent-warm border border-accent-warm">
@@ -55,12 +76,13 @@ export default function ArticleCard({ article, onOpenCarousel, onOpenLeadGen }) 
         </div>
       </div>
 
-        <p className="text-text-secondary mb-6 flex-grow leading-relaxed">
+        {/* Kept in the DOM so search engines still read it */}
+        <p id={descriptionId} hidden={!isOpen} className="text-text-secondary mb-6 leading-relaxed whitespace-pre-line">
           {article.description}
         </p>
 
         {/* Options */}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 mt-auto">
           {article.options && article.options.map((option, index) => (
             <button
               key={index}
