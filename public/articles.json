@@ -596,7 +596,7 @@
       "description": "Una monografia in sette parti, aggiornata a dicembre 2026, su che cosa sia oggi un agente AI e su che cosa significhi, concretamente, delegargli del lavoro in un'organizzazione. Il testo distingue anzitutto il workflow dall'agente, mostra dove risieda davvero l'agentività (non nel modello, ma nel software che lo circonda) e chiarisce dove l'agente agisca e con quale identità. Ricostruisce poi l'infrastruttura comune a tutte le piattaforme, dal ciclo agentico ai connettori, dalle skill alla memoria, fino ai meccanismi di verifica e di governance. Su queste basi confronta i tre ecosistemi di Anthropic, OpenAI e Microsoft, valutando che cosa sia realmente portabile fra loro e quali modelli di prezzo entrino nel business case. Il filo conduttore è un unico caso di riferimento, la chiusura mensile di controllo di gestione, che rende verificabile ogni concetto introdotto.",
       "topic": "GENAI",
       "language": "it",
-      "linkedArticleId": null,
+      "linkedArticleId": 32,
       "protected": true,
       "options": [
         {
@@ -617,6 +617,32 @@
         "Gli standard aperti (MCP, A2A, skill) e l'AI Act dopo il Digital Omnibus",
         "Un confronto senza fronzoli tra le offerte dei diversi \"editori\"",
         "Un primo elemento di indirizzo sui temi del costo"
+      ]
+    },
+    {
+      "id": 32,
+      "title": "AI Agents - 2026",
+      "description": "A monograph in seven parts, updated to December 2026, on what an AI agent is today and on what it means, in practice, to delegate work to one inside an organisation. It first distinguishes workflow from agent, shows where agency really lives (not in the model, but in the software around it) and clarifies where the agent acts and under which identity. It then reconstructs the infrastructure common to all platforms, from the agentic loop to connectors, from skills to memory, up to verification and governance mechanisms. On these foundations it compares the three ecosystems of Anthropic, OpenAI and Microsoft, assessing what is really portable between them and which pricing models enter the business case. The thread running through it is a single reference case, the monthly management-control close, which makes every concept introduced verifiable.",
+      "topic": "GENAI",
+      "language": "en",
+      "protected": true,
+      "slug": "agenti-ai-2026",
+      "linkedArticleId": 21,
+      "abstract": "<p class=\"mb-4\">By now people talk about AI agents even with the barista who makes your cappuccino at the motorway service station. Since it is impossible to add any more “random words” to the common chatter, I try to do something less spectacular, namely to clarify (once again) what an agent really is (and what it is not, despite the name on the packaging), what components it is made of and what happens, at organisational level, when a piece of work is entrusted to it. The first part reconstructs the concepts and the second the common infrastructure, from the agentic loop to skills, from connectors to controls. There follows a “guiding” analysis of the three ecosystems most present in companies today, that is, Anthropic, OpenAI and Microsoft, read first one by one and then in comparison, with their convergences, their differences in philosophy and their costs. I try to hold the whole thing together with a kind of “case”, deliberately not very exotic and not very sexy, namely the monthly close and reporting of a group. The passage from chatbot to agent is not a technological leap but a problem of delegation, and delegation works only if someone has defined the objective, the limits, the checks and the responsibilities. The competence that comes out of it strengthened is therefore managerial before being technical: knowing how to design delegable work. The pages on products will age quickly (some will already have aged while you are reading them) and so I shall try to chase them with updates; those on delegation, I am sure, will age a little less.</p>",
+      "options": [
+        {
+          "type": "protected-download",
+          "label": "Download the article",
+          "file": "/articles/AGENTI2026-EN.pdf"
+        }
+      ],
+      "valueProposition": "The compendium of knowledge, updated to December 2026, on agentic architectures, open standards and the governance of delegation, with a comparison of the Anthropic, OpenAI and Microsoft ecosystems (as of 28 November 2026) and the FinOps concepts needed to assess the economic impact of agents.",
+      "benefits": [
+        "A clear and complete guide to the essential concepts, from the agentic loop to formulating a verifiable delegation",
+        "Where an agent really acts: sandbox or the user's environment, access routes and identity",
+        "The open standards (MCP, A2A, skills) and the AI Act after the Digital Omnibus",
+        "A no-frills comparison of what the different \"publishers\" offer",
+        "A first pointer on the questions of cost"
       ]
     },
     {
@@ -657,6 +683,150 @@
           "type": "download",
           "label": "Download the article",
           "file": "/articles/LENTOVELOCEPRIMADOPO-EN.pdf"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Dal vero non dimostrabile al suono manipolabile",
+      "description": "Da Gödel alla musica concreta in sette passaggi: un caso di metodo per distinguere, nelle connessioni proposte dall’AI generativa, quelle solide dalla pseudo-coerenza ben scritta.",
+      "topic": "FILOSOF(I)A",
+      "language": "it",
+      "protected": false,
+      "slug": "dal-vero-al-suono-manipolabile",
+      "linkedArticleId": 34,
+      "abstract": "<p class=\"mb-4\">Questo paper sviluppa una catena concettuale a sette nodi che collega il teorema di Gödel alla musica concreta, assumendola come caso metodologico per riflettere sull’uso dell’AI generativa nella costruzione di connessioni interdisciplinari ad alta complessità. La sequenza proposta è: Gödel → Tarski → Shannon → Studio d’Essai/GRM → situazione acusmatica → <em>objet sonore</em> → musica concreta. La tesi non è che esista una genealogia lineare e necessaria tra logica matematica e composizione elettroacustica, affermazione che sarebbe storicamente debole e concettualmente troppo disinvolta. La tesi è più circoscritta: esiste una traiettoria interpretativa difendibile che consente di passare dal limite interno della formalizzazione, alla distinzione tra linguaggio e metalinguaggio, alla sospensione ingegneristica della semantica nel trattamento del segnale, fino alla trasformazione del suono registrato in oggetto manipolabile e materia compositiva. La rilevanza per l’AI generativa è duplice. Da un lato, la catena mostra come la creatività tecnica dipenda da regimi di iscrizione, selezione, trasformazione e ricombinazione di tracce. Dall’altro, permette di discutere il comportamento dei modelli generativi come produttori di traiettorie concettuali plausibili ma non automaticamente valide. Il punto non è celebrare la capacità associativa dell’AI, ma costruire un metodo per distinguere connessioni argomentativamente robuste da forme ben scritte di pseudo-coerenza.</p><p class=\"mb-4\"><strong>Parole chiave:</strong> Gödel; Tarski; Shannon; Schaeffer; musica concreta; objet sonore; situazione acusmatica; AI generativa; foundation models; pseudo-coerenza; trasformazione digitale.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Scarica l'articolo",
+          "file": "/articles/DALVEROALSUONO.pdf"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "From unprovable truth to manipulable sound",
+      "description": "From Gödel to musique concrète in seven steps: a case of method for telling apart, among the connections generative AI proposes, the solid ones from well-written pseudo-coherence.",
+      "topic": "FILOSOF(I)A",
+      "language": "en",
+      "protected": false,
+      "slug": "dal-vero-al-suono-manipolabile",
+      "linkedArticleId": 33,
+      "abstract": "<p class=\"mb-4\">This paper develops a seven-node conceptual chain connecting Gödel’s theorem to musique concrète, taking it as a methodological case for reflecting on the use of generative AI in building highly complex interdisciplinary connections. The proposed sequence is: Gödel → Tarski → Shannon → Studio d’Essai/GRM → acousmatic situation → <em>objet sonore</em> → musique concrète. The thesis is not that there is a linear and necessary genealogy between mathematical logic and electroacoustic composition, a claim that would be historically weak and conceptually too casual. The thesis is narrower: there is a defensible interpretative trajectory that leads from the internal limit of formalisation, to the distinction between language and metalanguage, to the engineering suspension of semantics in signal processing, up to the transformation of recorded sound into a manipulable object and compositional material. Its relevance for generative AI is twofold. On the one hand, the chain shows how technical creativity depends on regimes of inscription, selection, transformation and recombination of traces. On the other, it allows us to discuss the behaviour of generative models as producers of conceptual trajectories that are plausible but not automatically valid. The point is not to celebrate the associative ability of AI, but to build a method for distinguishing argumentatively robust connections from well-written forms of pseudo-coherence.</p><p class=\"mb-4\"><strong>Keywords:</strong> Gödel; Tarski; Shannon; Schaeffer; musique concrète; objet sonore; acousmatic situation; generative AI; foundation models; pseudo-coherence; digital transformation.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Download the article",
+          "file": "/articles/DALVEROALSUONO-EN.pdf"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "L’equilibrio impossibile: produttività, carriera e benessere nella vita lavorativa di un manager",
+      "description": "Vent’anni di note sui libri di management, riletti oggi: produttività, carriera e benessere come tre forze complementari e spesso in conflitto.",
+      "topic": "IT ORG",
+      "language": "it",
+      "protected": false,
+      "slug": "equilibrio-impossibile",
+      "linkedArticleId": 36,
+      "abstract": "<p class=\"mb-4\">Pescando da quel cappello a cilindro che è sempre stato il mio archivio del “per quanto avrò tempo” mi sono imbattuto in un numero imprecisato di file di note, appunti, e “stralci” relativi ai libri di management che, a partire dai primi anni 2000, ho iniziato compulsivamente a consumare. Non tanti, perché erano costosi quanto meno per le mie possibilità finanziarie, rigorosamente di carta, rigorosamente in lingua inglese (perché le traduzioni in italiano dei testi manageriali le ho sempre trovate insipide) e necessariamente quelli più “rilevanti” e mainstream (anche per la difficoltà oggettiva di reperirli altrimenti) questi tomi sono stati i miei compagni nel definire (almeno in parte) il professionista che sono oggi.</p><p class=\"mb-4\">Per un senso di rispetto nei confronti del lavoro fatto da giovane me (ed anche dei testi, alcuni dei quali veramente pietre miliari dello sviluppo del pensiero manageriale, comunque la si pensi, come quelli di Dale Carnegie e di Stephen Covey) ho voluto questa estate applicarmi in un esercizio di rilettura (supportata dalle tecniche di <em>Distant Reading</em> di cui ho già parlato) non tanto dei testi, quanto delle mie corpose sintesi e note, per poter ridare un senso (attualizzandolo) a quello che di quelle letture avevo capito. Per poter riassumere in un articolo gli esiti del percorso di recupero ho dovuto necessariamente darmi qualche criterio. In particolare, ho dovuto “classificare” le fonti (indirette) in funzione di un prevalente “contenuto”: mi è venuta una perfettibile, tripartita strutturazione che mi ha permesso poi di trovare degli elementi di correlazione originali e che al tempo della prima <em>direct reading</em> non mi era stato possibile cogliere.</p><p class=\"mb-4\">Ne è venuta fuori una sorta di messaggio in bottiglia che il mio giovane me aveva inconsapevolmente indirizzato al me di oggi che, con una punta di rammarico, legge in quelle note qualche alert non colto come anticipatore del perenne disequilibrio nel quale sguazzo.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Scarica l'articolo",
+          "file": "/articles/EQUILIBRIOIMPOSSIBILE.pdf"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "The impossible balance: productivity, career and well-being in a manager’s working life",
+      "description": "Twenty years of notes on management books, reread today: productivity, career and well-being as three complementary and often conflicting forces.",
+      "topic": "IT ORG",
+      "language": "en",
+      "protected": false,
+      "slug": "equilibrio-impossibile",
+      "linkedArticleId": 35,
+      "abstract": "<p class=\"mb-4\">Fishing in that magician’s top hat that has always been my archive of “for when I have time”, I came across an unspecified number of files of notes, jottings and “snippets” about the management books which, from the early 2000s, I began to consume compulsively. Not many, because they were expensive, at least for my financial means; strictly on paper, strictly in English (because I have always found the Italian translations of management texts insipid) and necessarily the most “relevant” and mainstream ones (also because of the objective difficulty of getting hold of others), these tomes were my companions in defining (at least in part) the professional I am today.</p><p class=\"mb-4\">Out of a sense of respect for the work done by my young self (and also for the texts, some of which are true milestones in the development of management thought, whatever one thinks of them, such as those by Dale Carnegie and Stephen Covey), this summer I wanted to apply myself to an exercise in rereading (supported by the <em>Distant Reading</em> techniques I have already talked about) not so much of the texts as of my substantial summaries and notes, so as to give new sense (by updating it) to what I had understood from those readings. To be able to summarise in one article the results of this recovery journey I necessarily had to give myself some criteria. In particular, I had to “classify” the (indirect) sources according to a prevailing “content”: out came a perfectible, tripartite structure which then allowed me to find original elements of correlation that at the time of the first <em>direct reading</em> I had not been able to grasp.</p><p class=\"mb-4\">What came out is a sort of message in a bottle that my young self had unwittingly addressed to the me of today, who, with a touch of regret, reads in those notes some warnings not heeded, harbingers of the perennial imbalance in which I wallow.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Download the article",
+          "file": "/articles/EQUILIBRIOIMPOSSIBILE-EN.pdf"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Ripensare la collaborazione umana nell’era dell’intelligenza artificiale",
+      "description": "TeamWorking&AI, digressione teorica: che cosa resta dei paradigmi sul lavoro di squadra quando l’AI generativa si comporta da compagno di team.",
+      "topic": "GENAI",
+      "language": "it",
+      "protected": false,
+      "slug": "collaborazione-umana-era-ai",
+      "linkedArticleId": 38,
+      "abstract": "<p class=\"mb-4\">A partire dallo studio sul campo <em>The Cybernetic Teammate</em>, provo a ricostruire le basi teoriche di un risultato che mette in discussione alcuni paradigmi consolidati: l’AI generativa non è soltanto uno strumento di efficienza ma, in certe condizioni, replica tre pilastri della collaborazione umana (performance collettiva, condivisione di expertise e connessione sociale). Passando per teoria organizzativa, ricchezza dei media, attaccamento tecnologico, cognizione distribuita e Actor-Network Theory arrivo a proporre l’embrione di un framework, il “CyberMate”, e qualche implicazione pratica per la progettazione organizzativa.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Scarica l'articolo",
+          "file": "/articles/CYBERMATE-TEORICA.pdf"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Rethinking human collaboration in the age of artificial intelligence",
+      "description": "TeamWorking&AI, theoretical digression: what remains of our teamwork paradigms when generative AI behaves like a teammate.",
+      "topic": "GENAI",
+      "language": "en",
+      "protected": false,
+      "slug": "collaborazione-umana-era-ai",
+      "linkedArticleId": 37,
+      "abstract": "<p class=\"mb-4\">Starting from the field study <em>The Cybernetic Teammate</em>, I try to reconstruct the theoretical foundations of a result that calls some established paradigms into question: generative AI is not only an efficiency tool but, under certain conditions, replicates three pillars of human collaboration (collective performance, expertise sharing and social connection). Moving through organisational theory, media richness, technological attachment, distributed cognition and Actor-Network Theory, I arrive at proposing the embryo of a framework, the “CyberMate”, and some practical implications for organisational design.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Download the article",
+          "file": "/articles/CYBERMATE-TEORICA-EN.pdf"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Implicazioni ontoetiche dell’AI generativa nei processi collaborativi",
+      "description": "TeamWorking&AI, digressione filosofica: che cosa significa essere, e di chi è la responsabilità, in un ecosistema ibrido di intelligenze.",
+      "topic": "FILOSOF(I)A",
+      "language": "it",
+      "protected": false,
+      "slug": "implicazioni-ontoetiche-ai-generativa",
+      "linkedArticleId": 40,
+      "abstract": "<p class=\"mb-4\">Se l’AI generativa può davvero replicare elementi sostanziali della collaborazione umana, che cosa significa “essere” in un ecosistema ibrido di intelligenze, e di chi è la responsabilità? Seguendo la prospettiva infoetica e ontoetica di Luciano Floridi e l’algor-etica di Paolo Benanti, provo a ragionare su ontologia dell’informazione, responsabilità distribuita e trasformazione del lavoro collaborativo, fino a quattro principi per l’integrazione dell’AI nei team e a un’ipotesi di governance su tre livelli.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Scarica l'articolo",
+          "file": "/articles/CYBERMATE-FILOSOFICA.pdf"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Ontoethical implications of generative AI in collaborative processes",
+      "description": "TeamWorking&AI, philosophical digression: what it means to be, and whose the responsibility is, in a hybrid ecosystem of intelligences.",
+      "topic": "FILOSOF(I)A",
+      "language": "en",
+      "protected": false,
+      "slug": "implicazioni-ontoetiche-ai-generativa",
+      "linkedArticleId": 39,
+      "abstract": "<p class=\"mb-4\">If generative AI can really replicate substantial elements of human collaboration, what does it mean to “be” in a hybrid ecosystem of intelligences, and whose is the responsibility? Following Luciano Floridi’s infoethical and ontoethical perspective and Paolo Benanti’s algo-ethics, I try to reason about the ontology of information, distributed responsibility and the transformation of collaborative work, arriving at four principles for integrating AI into teams and a hypothesis of governance on three levels.</p>",
+      "options": [
+        {
+          "type": "download",
+          "label": "Download the article",
+          "file": "/articles/CYBERMATE-FILOSOFICA-EN.pdf"
         }
       ]
     }

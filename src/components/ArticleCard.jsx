@@ -23,7 +23,7 @@ export default function ArticleCard({ article, onOpenCarousel, onOpenLeadGen }) 
   };
 
   return (
-    <div className="bg-white overflow-hidden transition-all hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[6px_6px_0_#121417] flex flex-col border-2 border-text-primary">
+    <div className={`relative ${isOpen ? 'z-10' : ''} bg-white transition-all hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[6px_6px_0_#121417] flex flex-col border-2 border-text-primary`}>
       {/* Article Image */}
       {article.image && (
         <div className="w-full h-48 overflow-hidden">
@@ -76,11 +76,6 @@ export default function ArticleCard({ article, onOpenCarousel, onOpenLeadGen }) 
         </div>
       </div>
 
-        {/* Kept in the DOM so search engines still read it */}
-        <p id={descriptionId} hidden={!isOpen} className="text-text-secondary mb-6 leading-relaxed whitespace-pre-line">
-          {article.description}
-        </p>
-
         {/* Options */}
         <div className="flex flex-wrap gap-3 mt-auto">
           {article.options && article.options.map((option, index) => (
@@ -100,6 +95,12 @@ export default function ArticleCard({ article, onOpenCarousel, onOpenLeadGen }) 
           ))}
         </div>
       </div>
+
+      {/* Drops below the card, so opening it never changes card heights.
+          Kept in the DOM so search engines still read it. */}
+      <p id={descriptionId} hidden={!isOpen} className="absolute top-full -left-0.5 -right-0.5 max-h-80 overflow-y-auto bg-white border-2 border-text-primary p-6 text-text-secondary leading-relaxed whitespace-pre-line shadow-[6px_6px_0_#121417]">
+        {article.description}
+      </p>
     </div>
   );
 }
