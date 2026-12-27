@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { google } from 'googleapis';
+import catalogue from '../public/articles.json' with { type: 'json' };
 
 // Configurazione CORS per Vercel
 export const config = {
@@ -7,6 +8,38 @@ export const config = {
     bodyParser: true,
   },
 };
+
+// Tutto ciò che finisce in una email viene dal catalogo o passa da questi controlli:
+// il form è pubblico e le email partono dalla casella del proprietario del sito.
+const protectedDocuments = new Map(
+  catalogue.articles.flatMap(article => (article.options || [])
+    .filter(option => option.type === 'protected-download')
+    .map(option => [option.file, article])),
+);
+
+const EMAIL = /^[^\s@,;<>()"]+@[^\s@,;<>()"]+\.[^\s@,;<>()"]+$/;
+// Solo lettere e punteggiatura da nome; niente punto seguito da un dominio.
+const NAME = /^[\p{L}\p{M}' ’.-]{2,60}$/u;
+const DOMAIN = /\.\p{L}{2,}|www\./iu;
+
+function findDocument(pdfUrl) {
+  try {
+    const file = decodeURIComponent(new URL(pdfUrl).pathname);
+    const article = protectedDocuments.get(file);
+    return article && { article, file };
+  } catch {
+    return undefined;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export default async function handler(req, res) {
   // CORS headers
@@ -28,26 +61,46 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, company, role, articleTitle, pdfUrl, gdprConsent, language } = req.body;
+    const body = req.body || {};
+    const text = value => (typeof value === 'string' ? value.trim() : '');
+    const name = text(body.name);
+    const email = text(body.email);
+    const company = text(body.company).slice(0, 100);
+    const role = text(body.role).slice(0, 100);
+    const gdprConsent = body.gdprConsent === true;
 
     // Validazione dati
-    if (!name || !email || !articleTitle || !pdfUrl || !gdprConsent) {
+    if (!name || !email || !body.pdfUrl || !gdprConsent) {
       return res.status(400).json({ error: 'Dati mancanti' });
     }
 
     // Validazione email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (email.length > 254 || !EMAIL.test(email)) {
       return res.status(400).json({ error: 'Email non valida' });
     }
 
-    // 1. Salva su Google Sheets (se consenso dato)
-    if (gdprConsent) {
-      await saveToGoogleSheets({ name, email, company, role, articleTitle, timestamp: new Date().toISOString() });
+    // Titolo, lingua e link arrivano dal catalogo, mai dal browser
+    const requested = findDocument(body.pdfUrl);
+    if (!requested) {
+      return res.status(400).json({ error: 'Documento non disponibile' });
     }
 
+    if (!NAME.test(name) || DOMAIN.test(name)) {
+      return res.status(400).json({
+        error: requested.article.language === 'en' ? 'Invalid name' : 'Nome non valido',
+      });
+    }
+
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://writing.rbovetti.com';
+    const articleTitle = requested.article.title;
+    const language = requested.article.language;
+    const downloadUrl = new URL(requested.file, siteUrl).href;
+
+    // 1. Salva su Google Sheets
+    await saveToGoogleSheets({ name, email, company, role, articleTitle, timestamp: new Date().toISOString() });
+
     // 2. Invia email all'utente
-    await sendEmailToUser({ name, email, articleTitle, pdfUrl, language });
+    await sendEmailToUser({ name, email, articleTitle, pdfUrl: downloadUrl, language });
 
     // 3. Invia notifica a te (opzionale)
     await sendNotificationToOwner({ name, email, company, role, articleTitle });
@@ -55,12 +108,12 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       message: 'Lead salvato con successo',
-      downloadUrl: pdfUrl
+      downloadUrl
     });
 
   } catch (error) {
     console.error('Errore submit-lead:', error);
-    return res.status(500).json({ error: 'Errore del server', details: error.message });
+    return res.status(500).json({ error: 'Errore del server' });
   }
 }
 
@@ -77,7 +130,8 @@ async function saveToGoogleSheets(data) {
     await sheets.spreadsheets.values.append({
       spreadsheetId: process.env.GOOGLE_SHEETS_ID,
       range: 'Leads!A:F',
-      valueInputOption: 'USER_ENTERED',
+      // RAW: il testo del form non deve mai diventare una formula
+      valueInputOption: 'RAW',
       resource: {
         values: [[
           data.timestamp,
@@ -151,11 +205,11 @@ async function sendEmailToUser({ name, email, articleTitle, pdfUrl, language }) 
             <h1>All you need is thought</h1>
           </div>
           <div class="content">
-            <h2>${t.hello} ${name}!</h2>
+            <h2>${t.hello} ${escapeHtml(name)}!</h2>
             <p>${t.intro}</p>
-            <h3>${articleTitle}</h3>
+            <h3>${escapeHtml(articleTitle)}</h3>
             <p style="text-align: center;">
-              <a href="${pdfUrl}" class="button">${t.button}</a>
+              <a href="${escapeHtml(pdfUrl)}" class="button">${t.button}</a>
             </p>
             <p>${t.fallback}</p>
             <p>${t.closing}</p>
@@ -189,11 +243,11 @@ async function sendNotificationToOwner({ name, email, company, role, articleTitl
     subject: `Nuovo lead: ${name} - ${articleTitle}`,
     html: `
       <h2>Nuovo lead generato</h2>
-      <p><strong>Nome:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Azienda:</strong> ${company || 'N/A'}</p>
-      <p><strong>Ruolo:</strong> ${role || 'N/A'}</p>
-      <p><strong>Documento:</strong> ${articleTitle}</p>
+      <p><strong>Nome:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Azienda:</strong> ${escapeHtml(company || 'N/A')}</p>
+      <p><strong>Ruolo:</strong> ${escapeHtml(role || 'N/A')}</p>
+      <p><strong>Documento:</strong> ${escapeHtml(articleTitle)}</p>
       <p><strong>Data:</strong> ${new Date().toLocaleString('it-IT')}</p>
     `,
   };
