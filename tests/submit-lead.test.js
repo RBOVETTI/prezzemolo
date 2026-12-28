@@ -2,15 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sendMail = vi.fn()
 const append = vi.fn()
+const get = vi.fn()
 vi.mock('nodemailer', () => ({ default: { createTransport: () => ({ sendMail }) } }))
 vi.mock('googleapis', () => ({
   google: {
     auth: { GoogleAuth: class {} },
-    sheets: () => ({ spreadsheets: { values: { append } } }),
+    sheets: () => ({ spreadsheets: { values: { append, get } } }),
   },
 }))
 
-const { default: handler } = await import('../api/submit-lead.js')
+let handler
 
 process.env.GOOGLE_SHEETS_CREDENTIALS = '{}'
 process.env.NEXT_PUBLIC_SITE_URL = 'https://writing.rbovetti.com'
@@ -26,7 +27,7 @@ const valid = {
   pdfUrl: 'https://writing.rbovetti.com/articles/AGENTI2026.pdf',
 }
 
-async function post(overrides = {}) {
+async function post(overrides = {}, ip = '203.0.113.1') {
   const res = {
     statusCode: 200,
     body: undefined,
@@ -35,16 +36,25 @@ async function post(overrides = {}) {
     json(body) { this.body = body; return this },
     end() { return this },
   }
-  await handler({ method: 'POST', body: { ...valid, ...overrides } }, res)
+  await handler({ method: 'POST', headers: { 'x-forwarded-for': ip }, body: { ...valid, ...overrides } }, res)
   return res
 }
 
 const userMail = () => sendMail.mock.calls[0][0]
 const ownerMail = () => sendMail.mock.calls[1][0]
 
-beforeEach(() => {
+const lead = (email, minutesAgo) =>
+  [new Date(Date.now() - minutesAgo * 60_000).toISOString(), 'Ada', email, '', '', 'T']
+const stored = rows => get.mockResolvedValue({ data: { values: [['Timestamp', 'Nome', 'Email'], ...rows] } })
+const many = (count, minutesAgo) => Array.from({ length: count }, (_, i) => lead(`u${i}@example.org`, minutesAgo))
+
+beforeEach(async () => {
+  vi.resetModules()
   sendMail.mockReset()
   append.mockReset()
+  get.mockReset()
+  stored([])
+  handler = (await import('../api/submit-lead.js')).default
 })
 
 describe('submit-lead', () => {
@@ -123,5 +133,52 @@ describe('submit-lead', () => {
     const res = await post()
     expect(res.statusCode).toBe(500)
     expect(JSON.stringify(res.body)).not.toContain('smtp')
+  })
+})
+
+describe('submit-lead: limits', () => {
+  const refused = async (overrides) => {
+    const res = await post(overrides)
+    expect(res.statusCode).toBe(429)
+    expect(sendMail).not.toHaveBeenCalled()
+    expect(append).not.toHaveBeenCalled()
+  }
+
+  it('stops after five documents an hour to the same address, whatever its case', async () => {
+    stored(Array.from({ length: 5 }, () => lead('ADA@example.org', 5)))
+    await refused()
+  })
+
+  it('stops after forty requests an hour from everyone together', async () => {
+    stored(many(40, 5))
+    await refused()
+  })
+
+  it('stops after a hundred and fifty requests a day', async () => {
+    stored(many(150, 600))
+    await refused()
+  })
+
+  it('forgets old requests', async () => {
+    stored([...many(150, 60 * 25), ...Array.from({ length: 5 }, () => lead(valid.email, 61))])
+    expect((await post()).statusCode).toBe(200)
+  })
+
+  it('stops a visitor who sends many requests in a row, with different addresses', async () => {
+    for (let i = 0; i < 10; i++) expect((await post({ email: `a${i}@example.org` })).statusCode).toBe(200)
+    expect((await post({ email: 'a10@example.org' })).statusCode).toBe(429)
+    expect((await post({ email: 'a11@example.org' }, '198.51.100.7')).statusCode).toBe(200)
+  })
+
+  it('holds the per-address limit when requests arrive together', async () => {
+    const results = await Promise.all(Array.from({ length: 8 }, (_, i) => post({}, `198.51.100.${i}`)))
+    expect(results.filter(r => r.statusCode === 200)).toHaveLength(5)
+  })
+
+  it('signs the delete-my-data link in the email', async () => {
+    await post()
+    const [, token] = userMail().html.match(/unsubscribe\?email=ada%40example\.org&amp;token=([\w-]+)"/)
+    const { isValidToken } = await import('../api/_unsubscribe-token.js')
+    expect(isValidToken(valid.email, token)).toBe(true)
   })
 })

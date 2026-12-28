@@ -260,7 +260,8 @@ Il sistema è completamente conforme al GDPR:
 
 ### ✅ Diritto all'Oblio
 - Link "Cancella i miei dati" in ogni email
-- API `/api/unsubscribe` per cancellazione automatica
+- API `/api/unsubscribe`: cancella solo con il link firmato spedito all'indirizzo (chi non lo ha lo richiede dalla stessa pagina)
+- Il modulo di download ha limiti di invio per indirizzo, complessivi e per visitatore (valori in `api/submit-lead.js`)
 - Rimozione immediata da Google Sheets
 
 ## 📧 Flusso Email

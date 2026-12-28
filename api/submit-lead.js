@@ -1,6 +1,8 @@
 import nodemailer from 'nodemailer';
 import { google } from 'googleapis';
 import catalogue from '../public/articles.json' with { type: 'json' };
+import { allow, clientIp, HOUR, MINUTE } from './_rate-limit.js';
+import { unsubscribeUrl } from './_unsubscribe-token.js';
 
 // Configurazione CORS per Vercel
 export const config = {
@@ -21,6 +23,12 @@ const EMAIL = /^[^\s@,;<>()"]+@[^\s@,;<>()"]+\.[^\s@,;<>()"]+$/;
 // Solo lettere e punteggiatura da nome; niente punto seguito da un dominio.
 const NAME = /^[\p{L}\p{M}' ’.-]{2,60}$/u;
 const DOMAIN = /\.\p{L}{2,}|www\./iu;
+
+// Ogni richiesta accettata spedisce due email dalla casella del proprietario.
+const PER_VISITOR = { max: 10, window: 10 * MINUTE };
+const PER_ADDRESS_HOUR = 5;
+const EVERYONE_HOUR = 40;
+const EVERYONE_DAY = 150;
 
 function findDocument(pdfUrl) {
   try {
@@ -60,6 +68,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  if (!allow(`lead-ip:${clientIp(req)}`, PER_VISITOR.max, PER_VISITOR.window)) {
+    return tooMany(res, req.body?.pdfUrl);
+  }
+
   try {
     const body = req.body || {};
     const text = value => (typeof value === 'string' ? value.trim() : '');
@@ -91,6 +103,12 @@ export default async function handler(req, res) {
       });
     }
 
+    // Il controllo in memoria copre le richieste simultanee, quello sul foglio le altre istanze
+    if (!allow(`lead-email:${email.toLowerCase()}`, PER_ADDRESS_HOUR, HOUR)
+        || await isOverLimit(email)) {
+      return tooMany(res, body.pdfUrl);
+    }
+
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://writing.rbovetti.com';
     const articleTitle = requested.article.title;
     const language = requested.article.language;
@@ -117,17 +135,45 @@ export default async function handler(req, res) {
   }
 }
 
+function tooMany(res, pdfUrl) {
+  const english = findDocument(pdfUrl)?.article.language === 'en';
+  return res.status(429).json({
+    error: english
+      ? 'Too many requests. Please try again later.'
+      : 'Troppe richieste. Riprova più tardi.',
+  });
+}
+
+function sheetsClient() {
+  const auth = new google.auth.GoogleAuth({
+    credentials: JSON.parse(process.env.GOOGLE_SHEETS_CREDENTIALS),
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  });
+  return google.sheets({ version: 'v4', auth });
+}
+
+// Conta sul foglio le richieste recenti (colonna A: data, colonna C: email)
+async function isOverLimit(email) {
+  const response = await sheetsClient().spreadsheets.values.get({
+    spreadsheetId: process.env.GOOGLE_SHEETS_ID,
+    range: 'Leads!A:F',
+  });
+  const now = Date.now();
+  const rows = response.data.values || [];
+  // L'intestazione e le righe svuotate non hanno una data valida e non contano
+  const within = ms => rows.filter(row => now - Date.parse(row[0]) < ms);
+  const lastHour = within(HOUR);
+  const address = email.toLowerCase();
+
+  return lastHour.filter(row => row[2]?.toLowerCase() === address).length >= PER_ADDRESS_HOUR
+    || lastHour.length >= EVERYONE_HOUR
+    || within(24 * HOUR).length >= EVERYONE_DAY;
+}
+
 // Funzione per salvare su Google Sheets
 async function saveToGoogleSheets(data) {
   try {
-    const auth = new google.auth.GoogleAuth({
-      credentials: JSON.parse(process.env.GOOGLE_SHEETS_CREDENTIALS),
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-    });
-
-    const sheets = google.sheets({ version: 'v4', auth });
-
-    await sheets.spreadsheets.values.append({
+    await sheetsClient().spreadsheets.values.append({
       spreadsheetId: process.env.GOOGLE_SHEETS_ID,
       range: 'Leads!A:F',
       // RAW: il testo del form non deve mai diventare una formula
@@ -216,7 +262,7 @@ async function sendEmailToUser({ name, email, articleTitle, pdfUrl, language }) 
           </div>
           <div class="footer">
             <p>${t.reason}</p>
-            <p><a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/privacy-policy">Privacy Policy</a> | <a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/api/unsubscribe?email=${encodeURIComponent(email)}">${t.unsubscribe}</a></p>
+            <p><a href="${process.env.NEXT_PUBLIC_SITE_URL.trim()}/privacy-policy">Privacy Policy</a> | <a href="${escapeHtml(unsubscribeUrl(process.env.NEXT_PUBLIC_SITE_URL.trim(), email))}">${t.unsubscribe}</a></p>
           </div>
         </div>
       </body>

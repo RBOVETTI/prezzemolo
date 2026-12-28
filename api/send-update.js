@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { requireAdminSession } from './admin-auth.js';
+import { unsubscribeUrl } from './_unsubscribe-token.js';
 
 export const config = { api: { bodyParser: true } };
 
@@ -94,7 +95,7 @@ async function sendUpdateEmail(transporter, { name, email, articleTitle, pdfUrl,
             <p>Hai ricevuto questa email perché hai in precedenza scaricato questo documento.</p>
             <p>
               <a href="${siteUrl}/privacy-policy">Privacy Policy</a> |
-              <a href="${siteUrl}/api/unsubscribe?email=${encodeURIComponent(email)}">Cancella i miei dati</a>
+              <a href="${escapeHtml(unsubscribeUrl(siteUrl, email))}">Cancella i miei dati</a>
             </p>
           </div>
         </div>
